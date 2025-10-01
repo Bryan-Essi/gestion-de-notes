@@ -1,0 +1,129 @@
+import React from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { useAuth } from '../../contexts/AuthContext'
+import notesService from '../../api/notesService'
+import Loader from '../../components/Loader'
+import ErrorMessage from '../../components/ErrorMessage'
+import { formaterDate, formaterNote } from '../../utils/formatters'
+
+/**
+ * Page des notes de l'étudiant
+ */
+const MesNotes = () => {
+  const { utilisateur } = useAuth()
+
+  // Récupération des notes
+  const { data: notes = [], isLoading, error, refetch } = useQuery({
+    queryKey: ['mes-notes', utilisateur?.id],
+    queryFn: () => notesService.obtenirParEtudiant(utilisateur?.studentIdNum || ''),
+    enabled: !!utilisateur?.studentIdNum
+  })
+
+  // Récupération de la moyenne générale
+  const { data: moyenneGenerale } = useQuery({
+    queryKey: ['moyenne-generale', utilisateur?.id],
+    queryFn: () => notesService.calculerMoyenneGenerale(utilisateur?.studentIdNum || ''),
+    enabled: !!utilisateur?.studentIdNum
+  })
+
+  if (isLoading) return <Loader message="Chargement de vos notes..." />
+  if (error) return <ErrorMessage message="Erreur lors du chargement" onRetry={refetch} />
+
+  // Grouper les notes par matière
+  const notesParMatiere = notes.reduce((acc, note) => {
+    const matiere = note.subjectName || 'Sans matière'
+    if (!acc[matiere]) {
+      acc[matiere] = []
+    }
+    acc[matiere].push(note)
+    return acc
+  }, {})
+
+  return (
+    <div>
+      {/* En-tête */}
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-gray-900">Mes Notes</h1>
+        <p className="text-gray-600 mt-1">Consultez vos notes et moyennes</p>
+      </div>
+
+      {/* Moyenne générale */}
+      {moyenneGenerale !== undefined && (
+        <div className="card mb-6 bg-blue-50 border border-blue-200">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-lg font-semibold text-blue-900">Moyenne Générale</h3>
+              <p className="text-sm text-blue-700">Toutes matières confondues</p>
+            </div>
+            <div className="text-3xl font-bold text-blue-600">
+              {formaterNote(moyenneGenerale)}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Notes par matière */}
+      {Object.keys(notesParMatiere).length === 0 ? (
+        <div className="card text-center py-8">
+          <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <p className="mt-4 text-gray-600">Aucune note disponible</p>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {Object.entries(notesParMatiere).map(([matiere, notesMatiere]) => {
+            const moyenne = notesMatiere.reduce((sum, n) => sum + n.value, 0) / notesMatiere.length
+            
+            return (
+              <div key={matiere} className="card">
+                <div className="flex justify-between items-center mb-4">
+                  <h3 className="text-lg font-semibold text-gray-900">{matiere}</h3>
+                  <span className="text-lg font-bold text-blue-600">
+                    Moyenne: {formaterNote(moyenne)}
+                  </span>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="min-w-full divide-y divide-gray-200">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Note</th>
+                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Commentaire</th>
+                      </tr>
+                    </thead>
+                    <tbody className="bg-white divide-y divide-gray-200">
+                      {notesMatiere.map((note) => (
+                        <tr key={note.id}>
+                          <td className="px-4 py-3 text-sm text-gray-900">
+                            {formaterDate(note.date)}
+                          </td>
+                          <td className="px-4 py-3">
+                            <span className={`font-semibold ${
+                              note.value >= 16 ? 'text-green-600' :
+                              note.value >= 12 ? 'text-blue-600' :
+                              note.value >= 10 ? 'text-yellow-600' :
+                              'text-red-600'
+                            }`}>
+                              {formaterNote(note.value)}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 text-sm text-gray-600">
+                            {note.comment || '-'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default MesNotes
