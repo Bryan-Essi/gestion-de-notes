@@ -14,11 +14,14 @@ const SaisieNotes = () => {
   const queryClient = useQueryClient()
   const [etudiantSelectionne, setEtudiantSelectionne] = useState('')
   const [matiereSelectionnee, setMatiereSelectionnee] = useState('')
+  const [noteAModifier, setNoteAModifier] = useState(null)
+  const [modalModificationOuvert, setModalModificationOuvert] = useState(false)
   
   // Récupération de l'utilisateur connecté
   const utilisateurConnecte = authService.getCurrentUser()
 
   const { register, handleSubmit, reset, formState: { errors } } = useForm()
+  const { register: registerModif, handleSubmit: handleSubmitModif, reset: resetModif, setValue: setValueModif, formState: { errors: errorsModif } } = useForm()
 
   // Récupération des matières (DOIT être déclaré en premier)
   const { data: matieres = [] } = useQuery({
@@ -63,6 +66,20 @@ const SaisieNotes = () => {
     }
   })
 
+  // Mutation modification note
+  const modificationNoteMutation = useMutation({
+    mutationFn: ({ id, data }) => notesService.modifier(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['notes-etudiant'])
+      toast.success('Note modifiée avec succès')
+      fermerModalModification()
+      refetchNotes()
+    },
+    onError: () => {
+      toast.error('Erreur lors de la modification de la note')
+    }
+  })
+
   const onSubmit = (data) => {
     const etudiant = etudiants.find(e => e.id === parseInt(etudiantSelectionne))
     const matiere = matieres.find(m => m.id === parseInt(matiereSelectionnee))
@@ -82,6 +99,38 @@ const SaisieNotes = () => {
     }
 
     ajoutNoteMutation.mutate(noteData)
+  }
+
+  // Fonctions pour la modification
+  const ouvrirModalModification = (note) => {
+    setNoteAModifier(note)
+    setModalModificationOuvert(true)
+    
+    // Pré-remplir le formulaire
+    setValueModif('value', note.value)
+    setValueModif('date', note.date)
+    setValueModif('comment', note.comment || '')
+  }
+
+  const fermerModalModification = () => {
+    setModalModificationOuvert(false)
+    setNoteAModifier(null)
+    resetModif()
+  }
+
+  const onSubmitModification = (data) => {
+    if (!noteAModifier) return
+
+    const noteData = {
+      studentIdNum: noteAModifier.studentIdNum,
+      subjectCode: noteAModifier.subjectCode,
+      value: parseFloat(data.value),
+      comment: data.comment || '',
+      date: data.date,
+      recordedBy: utilisateurConnecte?.teacherIdNum || utilisateurConnecte?.username
+    }
+
+    modificationNoteMutation.mutate({ id: noteAModifier.id, data: noteData })
   }
 
   return (
@@ -215,21 +264,35 @@ const SaisieNotes = () => {
               {notes.map(note => (
                 <div key={note.id} className="p-3 bg-gray-50 rounded border border-gray-200">
                   <div className="flex justify-between items-start">
-                    <div>
-                      <p className="font-medium text-gray-900">{note.subjectName}</p>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="inline-block px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded">
+                          {note.subjectName}
+                        </span>
+                        <p className="font-medium text-gray-900">{note.subjectCode}</p>
+                      </div>
                       <p className="text-sm text-gray-600">{new Date(note.date).toLocaleDateString('fr-FR')}</p>
                       {note.comment && (
-                        <p className="text-sm text-gray-500 mt-1">{note.comment}</p>
+                        <p className="text-sm text-gray-500 mt-1 italic">"{note.comment}"</p>
                       )}
                     </div>
-                    <span className={`text-lg font-bold ${
-                      note.value >= 16 ? 'text-green-600' :
-                      note.value >= 12 ? 'text-blue-600' :
-                      note.value >= 10 ? 'text-yellow-600' :
-                      'text-red-600'
-                    }`}>
-                      {note.value.toFixed(2)}/20
-                    </span>
+                    <div className="flex items-center gap-3 ml-4">
+                      <button
+                        onClick={() => ouvrirModalModification(note)}
+                        className="text-blue-600 hover:text-blue-800 text-sm font-medium"
+                        title="Modifier cette note"
+                      >
+                        Modifier
+                      </button>
+                      <span className={`text-lg font-bold ${
+                        note.value >= 16 ? 'text-green-600' :
+                        note.value >= 12 ? 'text-blue-600' :
+                        note.value >= 10 ? 'text-yellow-600' :
+                        'text-red-600'
+                      }`}>
+                        {note.value.toFixed(2)}/20
+                      </span>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -237,6 +300,104 @@ const SaisieNotes = () => {
           )}
         </div>
       </div>
+
+      {/* Modal de modification */}
+      {modalModificationOuvert && noteAModifier && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-lg font-semibold">Modifier la note</h3>
+              <button
+                onClick={fermerModalModification}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            {/* Informations de la note */}
+            <div className="mb-4 p-3 bg-gray-50 rounded">
+              <p className="font-medium text-gray-900">{noteAModifier.subjectName}</p>
+              <p className="text-sm text-gray-600">
+                Étudiant: {noteAModifier.firstname} {noteAModifier.lastname}
+              </p>
+            </div>
+
+            {/* Formulaire de modification */}
+            <form onSubmit={handleSubmitModif(onSubmitModification)} className="space-y-4">
+              {/* Note */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Note (sur 20) *
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  max="20"
+                  {...registerModif('value', { 
+                    required: 'La note est obligatoire',
+                    min: { value: 0, message: 'La note doit être positive' },
+                    max: { value: 20, message: 'La note ne peut pas dépasser 20' }
+                  })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                {errorsModif.value && (
+                  <p className="text-red-500 text-sm mt-1">{errorsModif.value.message}</p>
+                )}
+              </div>
+
+              {/* Date */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Date *
+                </label>
+                <input
+                  type="date"
+                  {...registerModif('date', { required: 'La date est obligatoire' })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                {errorsModif.date && (
+                  <p className="text-red-500 text-sm mt-1">{errorsModif.date.message}</p>
+                )}
+              </div>
+
+              {/* Commentaire */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Commentaire
+                </label>
+                <textarea
+                  rows="3"
+                  {...registerModif('comment')}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="Commentaire optionnel..."
+                />
+              </div>
+
+              {/* Boutons */}
+              <div className="flex space-x-3 pt-4">
+                <button
+                  type="submit"
+                  className="btn-primary flex-1"
+                  disabled={modificationNoteMutation.isLoading}
+                >
+                  {modificationNoteMutation.isLoading ? 'Modification...' : 'Modifier'}
+                </button>
+                <button
+                  type="button"
+                  onClick={fermerModalModification}
+                  className="btn-secondary"
+                >
+                  Annuler
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

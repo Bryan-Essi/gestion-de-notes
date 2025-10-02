@@ -24,7 +24,7 @@ const Sidebar = ({ ouvert, onClose }) => {
     { nom: 'Tableau de bord', chemin: '/dashboard', icone: 'home' },
     { nom: 'Mes Classes', chemin: '/enseignant/classes', icone: 'class' },
     { nom: 'Saisie Notes', chemin: '/enseignant/notes', icone: 'edit' },
-    { nom: 'Mes Étudiants', chemin: '/enseignant/etudiants', icone: 'users' },
+    // { nom: 'Mes Étudiants', chemin: '/enseignant/etudiants', icone: 'users' },
   ]
 
   const liensEtudiant = [
