@@ -3,24 +3,42 @@ import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '../../contexts/AuthContext'
 import enseignantClassesService from '../../api/enseignantClassesService'
 import notesService from '../../api/notesService'
+import inscriptionsService from '../../api/inscriptionsService'
 import Loader from '../../components/Loader'
 
 const DashboardEnseignant = () => {
   const { utilisateur } = useAuth()
 
-  const { data: classes = [], isLoading: loadingClasses } = useQuery({
-    queryKey: ['mes-classes', utilisateur?.teacherIdNum],
-    queryFn: () => enseignantClassesService.obtenirClassesEnseignant(utilisateur?.teacherIdNum || ''),
-    enabled: !!utilisateur?.teacherIdNum
+  // Récupérer toutes les associations enseignant-classes
+  const { data: toutesAssociations = [], isLoading: loadingAssociations } = useQuery({
+    queryKey: ['teacher-classes'],
+    queryFn: () => enseignantClassesService.obtenirTous()
   })
+
+  // Filtrer les classes de l'enseignant connecté
+  const classes = toutesAssociations.filter(association => 
+    association.teacher?.teacherIdNum === utilisateur?.teacherIdNum
+  )
 
   const { data: notes = [], isLoading: loadingNotes } = useQuery({
     queryKey: ['notes'],
     queryFn: () => notesService.obtenirTous()
   })
 
-  if (loadingClasses || loadingNotes) {
+  // Récupérer toutes les inscriptions pour compter les étudiants par classe
+  const { data: inscriptions = [], isLoading: loadingInscriptions } = useQuery({
+    queryKey: ['inscriptions'],
+    queryFn: () => inscriptionsService.obtenirTous()
+  })
+
+  if (loadingAssociations || loadingNotes || loadingInscriptions) {
     return <Loader message="Chargement du dashboard..." />
+  }
+
+  // Fonction pour compter les étudiants dans une classe
+  const compterEtudiantsClasse = (classId) => {
+    if (!classId || !inscriptions.length) return 0
+    return inscriptions.filter(inscription => inscription.classEntity?.id === classId).length
   }
 
   const totalEtudiants = classes.reduce((sum, classe) => sum + (classe.studentCount || 0), 0)
@@ -46,7 +64,7 @@ const DashboardEnseignant = () => {
           </div>
         </div>
 
-        <div className="card bg-green-50 border border-green-200">
+        {/* <div className="card bg-green-50 border border-green-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-green-600 font-medium">Étudiants</p>
@@ -56,7 +74,7 @@ const DashboardEnseignant = () => {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
             </svg>
           </div>
-        </div>
+        </div> */}
 
         <div className="card bg-purple-50 border border-purple-200">
           <div className="flex items-center justify-between">
@@ -77,11 +95,34 @@ const DashboardEnseignant = () => {
           {classes.length === 0 ? (
             <p className="text-gray-600">Aucune classe assignée</p>
           ) : (
-            <div className="space-y-2">
-              {classes.map((classe) => (
-                <div key={classe.id} className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                  <span className="font-medium text-gray-900">{classe.className}</span>
-                  <span className="text-sm text-gray-600">{classe.subjectName}</span>
+            <div className="space-y-3">
+              {classes.map((association) => (
+                <div key={association.id} className="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                  <div className="flex justify-between items-start">
+                    <div className="flex-1">
+                      <h4 className="font-semibold text-gray-900 mb-1">
+                        {association.classEntity?.name || 'Classe inconnue'}
+                      </h4>
+                      <div className="space-y-1">
+                        <p className="text-sm text-gray-600">
+                          <span className="font-medium">Étudiants:</span> {compterEtudiantsClasse(association.classEntity?.id)} élève{compterEtudiantsClasse(association.classEntity?.id) !== 1 ? 's' : ''}
+                        </p>
+                        <p className="text-sm text-gray-600">
+                          <span className="font-medium">Année:</span> {association.classEntity?.academicYear || 'N/A'}
+                        </p>
+                        {association.classEntity?.description && (
+                          <p className="text-sm text-gray-500 italic">
+                            {association.classEntity.description}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <span className="inline-block px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded">
+                        Assigné
+                      </span>
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>
