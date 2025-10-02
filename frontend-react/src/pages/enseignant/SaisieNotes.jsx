@@ -88,24 +88,6 @@ const SaisieNotes = () => {
           <h2 className="text-lg font-semibold mb-4">Nouvelle Note</h2>
           
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            {/* Sélection étudiant */}
-            <div>
-              <label className="label">Étudiant *</label>
-              <select
-                value={etudiantSelectionne}
-                onChange={(e) => setEtudiantSelectionne(e.target.value)}
-                className="input-field"
-                required
-              >
-                <option value="">Sélectionner un étudiant</option>
-                {etudiants.map(etudiant => (
-                  <option key={etudiant.id} value={etudiant.id}>
-                    {etudiant.firstname} {etudiant.lastname} ({etudiant.studentIdNum})
-                  </option>
-                ))}
-              </select>
-            </div>
-
             {/* Sélection matière */}
             <div>
               <label className="label">Matière *</label>
@@ -119,6 +101,24 @@ const SaisieNotes = () => {
                 {matieres.map(matiere => (
                   <option key={matiere.id} value={matiere.id}>
                     {matiere.name} ({matiere.subjectCode})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Sélection étudiant */}
+            <div>
+              <label className="label">Étudiant *</label>
+              <select
+                value={etudiantSelectionne}
+                onChange={(e) => setEtudiantSelectionne(e.target.value)}
+                className="input-field"
+                required
+              >
+                <option value="">Sélectionner un étudiant</option>
+                {etudiants.map(etudiant => (
+                  <option key={etudiant.id} value={etudiant.id}>
+                    {etudiant.firstname} {etudiant.lastname} ({etudiant.studentIdNum})
                   </option>
                 ))}
               </select>
