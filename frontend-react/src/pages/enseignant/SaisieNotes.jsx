@@ -1,10 +1,11 @@
 import React, { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'react-toastify'
-import notesService from '../../api/notesService'
 import utilisateursService from '../../api/utilisateursService'
 import matieresService from '../../api/matieresService'
+import notesService from '../../api/notesService'
+import authService from '../../api/authService'
 
 /**
  * Page de saisie des notes (Enseignant)
@@ -13,6 +14,9 @@ const SaisieNotes = () => {
   const queryClient = useQueryClient()
   const [etudiantSelectionne, setEtudiantSelectionne] = useState('')
   const [matiereSelectionnee, setMatiereSelectionnee] = useState('')
+  
+  // Récupération de l'utilisateur connecté
+  const utilisateurConnecte = authService.getCurrentUser()
 
   const { register, handleSubmit, reset, formState: { errors } } = useForm()
 
@@ -73,7 +77,8 @@ const SaisieNotes = () => {
       subjectCode: matiere.subjectCode,
       value: parseFloat(data.value),
       comment: data.comment || '',
-      date: data.date
+      date: data.date,
+      recordedBy: utilisateurConnecte?.teacherIdNum || utilisateurConnecte?.username
     }
 
     ajoutNoteMutation.mutate(noteData)
