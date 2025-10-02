@@ -10,6 +10,7 @@ import matieresService from '../../api/matieresService'
  * Modal de création d'inscription
  */
 const ModalInscription = ({ ouvert, onFermer }) => {
+  const queryClient = useQueryClient()
   const { register, handleSubmit, formState: { errors } } = useForm({
     defaultValues: {
       studentIdNum: '',
