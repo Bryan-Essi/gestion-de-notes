@@ -6,7 +6,7 @@ import apiClient from './client'
 const enseignantClassesService = {
   /**
    * Assigner un enseignant à une classe
-   * @param {Object} data - { teacherId, classId }
+   * @param {Object} data - { teacherIdNum, classId }
    */
   assigner: async (data) => {
     const response = await apiClient.post('/api/teacher-classes', data)
@@ -24,8 +24,8 @@ const enseignantClassesService = {
   /**
    * Récupérer les classes d'un enseignant
    */
-  obtenirClassesEnseignant: async (teacherId) => {
-    const response = await apiClient.get(`/api/teacher-classes/teacher/${teacherId}`)
+  obtenirClassesEnseignant: async (teacherIdNum) => {
+    const response = await apiClient.get(`/api/teacher-classes/teacher/${teacherIdNum}`)
     return response.data
   },
 

@@ -27,39 +27,8 @@ export const VALIDATION_MESSAGES = {
   MAX_LENGTH: (max) => `Maximum ${max} caractères autorisés`
 }
 
-/**
- * Valide un ID étudiant
- * @param {string} studentId - ID à valider
- * @returns {Object} { isValid: boolean, message: string }
- */
-export const validateStudentId = (studentId) => {
-  if (!studentId) {
-    return { isValid: false, message: VALIDATION_MESSAGES.REQUIRED }
-  }
-  
-  if (!REGEX_PATTERNS.STUDENT_ID.test(studentId)) {
-    return { isValid: false, message: VALIDATION_MESSAGES.STUDENT_ID }
-  }
-  
-  return { isValid: true, message: '' }
-}
-
-/**
- * Valide un ID enseignant
- * @param {string} teacherId - ID à valider
- * @returns {Object} { isValid: boolean, message: string }
- */
-export const validateTeacherId = (teacherId) => {
-  if (!teacherId) {
-    return { isValid: false, message: VALIDATION_MESSAGES.REQUIRED }
-  }
-  
-  if (!REGEX_PATTERNS.TEACHER_ID.test(teacherId)) {
-    return { isValid: false, message: VALIDATION_MESSAGES.TEACHER_ID }
-  }
-  
-  return { isValid: true, message: '' }
-}
+// Les fonctions validateStudentId et validateTeacherId ont été supprimées
+// car les IDs sont maintenant générés automatiquement côté backend
 
 /**
  * Valide un email
@@ -198,20 +167,8 @@ export const validateUserForm = (userData, userType) => {
     isValid = false
   }
   
-  // Validation spécifique selon le type
-  if (userType === 'student') {
-    const studentIdValidation = validateStudentId(userData.studentIdNum)
-    if (!studentIdValidation.isValid) {
-      errors.studentIdNum = studentIdValidation.message
-      isValid = false
-    }
-  } else if (userType === 'teacher') {
-    const teacherIdValidation = validateTeacherId(userData.teacherIdNum)
-    if (!teacherIdValidation.isValid) {
-      errors.teacherIdNum = teacherIdValidation.message
-      isValid = false
-    }
-  }
+  // Note: Les IDs sont maintenant générés automatiquement côté backend
+  // Plus besoin de validation des studentIdNum/teacherIdNum
   
   return { isValid, errors }
 }
@@ -222,22 +179,5 @@ export const validateUserForm = (userData, userType) => {
  * @param {string} userType - Type d'utilisateur ('student' ou 'teacher')
  * @returns {string} Prochain ID disponible
  */
-export const generateNextId = (existingUsers, userType) => {
-  const prefix = userType === 'student' ? 'S' : 'T'
-  const idField = userType === 'student' ? 'studentIdNum' : 'teacherIdNum'
-  
-  // Extraire les numéros existants
-  const existingNumbers = existingUsers
-    .filter(user => user[idField])
-    .map(user => parseInt(user[idField].substring(1)))
-    .filter(num => !isNaN(num))
-  
-  // Trouver le prochain numéro disponible
-  let nextNumber = 1
-  while (existingNumbers.includes(nextNumber)) {
-    nextNumber++
-  }
-  
-  // Formater avec des zéros
-  return `${prefix}${nextNumber.toString().padStart(4, '0')}`
-}
+// Cette fonction n'est plus utilisée - IDs générés automatiquement côté backend
+// export const generateNextId = ...

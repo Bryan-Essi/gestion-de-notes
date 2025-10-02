@@ -30,6 +30,14 @@ const utilisateursService = {
   },
 
   /**
+   * Récupérer tous les étudiants avec studentIdNum
+   */
+  obtenirEtudiants: async () => {
+    const response = await apiClient.get('/api/admin/users/students/all')
+    return response.data
+  },
+
+  /**
    * Récupérer un utilisateur par ID
    */
   obtenirParId: async (id) => {

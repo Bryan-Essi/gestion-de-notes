@@ -1,23 +1,19 @@
 import React, { useState, useEffect } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { toast } from 'react-toastify'
 import utilisateursService from '../../api/utilisateursService'
 import ValidatedInput from '../forms/ValidatedInput'
-import { 
-  validateUserForm, 
-  validateStudentId, 
-  validateTeacherId,
+import {
   validateUsername,
   validatePassword,
   validateName,
   validateEmail,
-  generateNextId
+  validateUserForm
 } from '../../utils/validation'
 
 /**
  * Modal de création/modification d'utilisateur
  */
-const ModalUtilisateur = ({ ouvert, onFermer, utilisateur, type, utilisateursExistants = [] }) => {
+const ModalUtilisateur = ({ ouvert, onFermer, utilisateur, type }) => {
   const queryClient = useQueryClient()
   const estModification = !!utilisateur
 
@@ -27,9 +23,7 @@ const ModalUtilisateur = ({ ouvert, onFermer, utilisateur, type, utilisateursExi
     password: '',
     firstname: '',
     lastname: '',
-    email: '',
-    studentIdNum: '',
-    teacherIdNum: ''
+    email: ''
   })
 
   const [errors, setErrors] = useState({})
@@ -37,30 +31,26 @@ const ModalUtilisateur = ({ ouvert, onFermer, utilisateur, type, utilisateursExi
 
   // Initialisation du formulaire
   useEffect(() => {
+    
     if (utilisateur) {
       setFormData({
         username: utilisateur.username || '',
         password: '', // Ne pas pré-remplir le mot de passe
         firstname: utilisateur.firstname || '',
         lastname: utilisateur.lastname || '',
-        email: utilisateur.email || '',
-        studentIdNum: utilisateur.studentIdNum || '',
-        teacherIdNum: utilisateur.teacherIdNum || ''
+        email: utilisateur.email || ''
       })
     } else {
-      // Génération automatique de l'ID pour nouveau utilisateur
-      const nextId = generateNextId(utilisateursExistants, type)
+      // Formulaire vide pour nouveau utilisateur (ID généré automatiquement)
       setFormData({
         username: '',
         password: '',
         firstname: '',
         lastname: '',
-        email: '',
-        studentIdNum: type === 'student' ? nextId : '',
-        teacherIdNum: type === 'teacher' ? nextId : ''
+        email: ''
       })
     }
-  }, [utilisateur, type, utilisateursExistants])
+  }, [utilisateur])
 
   // Gestion des changements de champs
   const handleChange = (e) => {
@@ -80,11 +70,11 @@ const ModalUtilisateur = ({ ouvert, onFermer, utilisateur, type, utilisateursExi
     },
     onSuccess: () => {
       queryClient.invalidateQueries(['utilisateurs'])
-      toast.success(`${type === 'student' ? 'Étudiant' : 'Enseignant'} créé avec succès`)
+      console.log(`${type === 'student' ? 'Étudiant' : 'Enseignant'} créé avec succès`)
       onFermer()
     },
     onError: (error) => {
-      toast.error('Erreur lors de la création')
+      console.error('Erreur lors de la création')
     }
   })
 
@@ -93,11 +83,11 @@ const ModalUtilisateur = ({ ouvert, onFermer, utilisateur, type, utilisateursExi
     mutationFn: (data) => utilisateursService.modifier(utilisateur.id, data),
     onSuccess: () => {
       queryClient.invalidateQueries(['utilisateurs'])
-      toast.success('Utilisateur modifié avec succès')
+      console.log('Utilisateur modifié avec succès')
       onFermer()
     },
     onError: (error) => {
-      toast.error('Erreur lors de la modification')
+      console.error('Erreur lors de la modification')
     }
   })
 
@@ -111,7 +101,7 @@ const ModalUtilisateur = ({ ouvert, onFermer, utilisateur, type, utilisateursExi
       
       if (!validation.isValid) {
         setErrors(validation.errors)
-        toast.error('Veuillez corriger les erreurs dans le formulaire')
+        console.error('Veuillez corriger les erreurs dans le formulaire')
         console.log('Erreurs de validation:', validation.errors)
         return
       }
@@ -121,7 +111,7 @@ const ModalUtilisateur = ({ ouvert, onFermer, utilisateur, type, utilisateursExi
       const missingFields = requiredFields.filter(field => !formData[field]?.trim())
       
       if (missingFields.length > 0) {
-        toast.error('Veuillez remplir tous les champs obligatoires')
+        console.error('Veuillez remplir tous les champs obligatoires')
         return
       }
     }
@@ -129,19 +119,13 @@ const ModalUtilisateur = ({ ouvert, onFermer, utilisateur, type, utilisateursExi
     // Réinitialiser les erreurs
     setErrors({})
     
-    // Préparer les données selon le type
+    // Préparer les données (IDs générés automatiquement côté backend)
     const dataToSend = {
       username: formData.username,
       password: formData.password,
       firstname: formData.firstname,
       lastname: formData.lastname,
       email: formData.email
-    }
-    
-    if (type === 'student') {
-      dataToSend.studentIdNum = formData.studentIdNum
-    } else if (type === 'teacher') {
-      dataToSend.teacherIdNum = formData.teacherIdNum
     }
     
     // Soumettre
@@ -238,19 +222,7 @@ const ModalUtilisateur = ({ ouvert, onFermer, utilisateur, type, utilisateursExi
               placeholder="ex: jean.dupont@ecole.fr"
             />
 
-            {/* ID Étudiant/Enseignant */}
-            <ValidatedInput
-              label={type === 'student' ? 'Numéro Étudiant' : 'Numéro Enseignant'}
-              name={type === 'student' ? 'studentIdNum' : 'teacherIdNum'}
-              value={type === 'student' ? formData.studentIdNum : formData.teacherIdNum}
-              onChange={handleChange}
-              validator={type === 'student' ? validateStudentId : validateTeacherId}
-              required
-              placeholder={type === 'student' ? 'ex: S0001' : 'ex: T0001'}
-              helpText={type === 'student' 
-                ? 'Format: S suivi de 4 chiffres' 
-                : 'Format: T suivi de 4 chiffres'}
-            />
+            {/* Note: L'ID est maintenant généré automatiquement côté backend */}
 
             {/* Boutons */}
             <div className="flex justify-end space-x-3 pt-4">

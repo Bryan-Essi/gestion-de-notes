@@ -8,7 +8,7 @@ const exportService = {
    * Exporter les notes en Excel
    */
   exporterNotes: async () => {
-    const response = await apiClient.get('/api/excel/export/grades', {
+    const response = await apiClient.get('/api/exports/grades/excel', {
       responseType: 'blob'
     })
     return response.data
@@ -18,7 +18,7 @@ const exportService = {
    * Exporter les utilisateurs en Excel
    */
   exporterUtilisateurs: async () => {
-    const response = await apiClient.get('/api/excel/export/users', {
+    const response = await apiClient.get('/api/exports/users/excel', {
       responseType: 'blob'
     })
     return response.data

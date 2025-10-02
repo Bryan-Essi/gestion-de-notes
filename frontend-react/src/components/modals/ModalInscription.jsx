@@ -1,7 +1,6 @@
 import React from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { toast } from 'react-toastify'
 import inscriptionsService from '../../api/inscriptionsService'
 import utilisateursService from '../../api/utilisateursService'
 import classesService from '../../api/classesService'
@@ -11,23 +10,18 @@ import matieresService from '../../api/matieresService'
  * Modal de création d'inscription
  */
 const ModalInscription = ({ ouvert, onFermer }) => {
-  const queryClient = useQueryClient()
-
   const { register, handleSubmit, formState: { errors } } = useForm({
     defaultValues: {
-      studentId: '',
+      studentIdNum: '',
       classId: '',
-      subjectId: '',
-      semester: 'S1',
-      academicYear: new Date().getFullYear() + '-' + (new Date().getFullYear() + 1),
-      enrollmentDate: new Date().toISOString().split('T')[0]
+      subjectCode: ''
     }
   })
 
-  // Récupération des données
-  const { data: utilisateurs = [] } = useQuery({
-    queryKey: ['utilisateurs'],
-    queryFn: utilisateursService.obtenirTous
+  // Récupération des étudiants avec le nouvel endpoint
+  const { data: etudiants = [] } = useQuery({
+    queryKey: ['etudiants'],
+    queryFn: utilisateursService.obtenirEtudiants
   })
 
   const { data: classes = [] } = useQuery({
@@ -40,28 +34,40 @@ const ModalInscription = ({ ouvert, onFermer }) => {
     queryFn: matieresService.obtenirTous
   })
 
-  const etudiants = utilisateurs.filter(u => u.role === 'STUDENT')
+  // Debug: Vérifier les données des étudiants
+  console.log('Étudiants disponibles:', etudiants)
+  console.log('StudentIdNums disponibles:', etudiants.map(e => e.studentIdNum))
 
   // Mutation création
   const creationMutation = useMutation({
     mutationFn: inscriptionsService.creer,
     onSuccess: () => {
       queryClient.invalidateQueries(['inscriptions'])
-      toast.success('Inscription créée avec succès')
+      console.log('Inscription créée avec succès')
       onFermer()
     },
-    onError: () => {
-      toast.error('Erreur lors de la création')
+    onError: (error) => {
+      console.error('Erreur lors de la création:', error)
+      const message = error.response?.data?.message || error.message || 'Erreur inconnue'
+      if (message.includes('already enrolled')) {
+        console.error('Cet étudiant est déjà inscrit à cette matière dans cette classe')
+      }
     }
   })
 
   const onSubmit = (data) => {
-    // Conversion des IDs en nombres
-    data.studentId = parseInt(data.studentId)
-    data.classId = parseInt(data.classId)
-    data.subjectId = parseInt(data.subjectId)
+    // Debug: Vérifier les données du formulaire
+    console.log('Données du formulaire:', data)
     
-    creationMutation.mutate(data)
+    // Conversion de classId en nombre (les autres restent en string)
+    const dataToSend = {
+      studentIdNum: data.studentIdNum,
+      classId: parseInt(data.classId),
+      subjectCode: data.subjectCode
+    }
+    
+    console.log('Données à envoyer:', dataToSend)
+    creationMutation.mutate(dataToSend)
   }
 
   if (!ouvert) return null
@@ -88,17 +94,17 @@ const ModalInscription = ({ ouvert, onFermer }) => {
             <div>
               <label className="label">Étudiant *</label>
               <select
-                {...register('studentId', { required: 'Champ requis' })}
-                className={`input-field ${errors.studentId ? 'input-error' : ''}`}
+                {...register('studentIdNum', { required: 'Champ requis' })}
+                className={`input-field ${errors.studentIdNum ? 'input-error' : ''}`}
               >
                 <option value="">Sélectionner un étudiant</option>
                 {etudiants.map(etudiant => (
-                  <option key={etudiant.id} value={etudiant.id}>
+                  <option key={etudiant.id} value={etudiant.studentIdNum}>
                     {etudiant.firstname} {etudiant.lastname} ({etudiant.studentIdNum})
                   </option>
                 ))}
               </select>
-              {errors.studentId && <p className="error-message">{errors.studentId.message}</p>}
+              {errors.studentIdNum && <p className="error-message">{errors.studentIdNum.message}</p>}
             </div>
 
             {/* Classe */}
@@ -122,53 +128,20 @@ const ModalInscription = ({ ouvert, onFermer }) => {
             <div>
               <label className="label">Matière *</label>
               <select
-                {...register('subjectId', { required: 'Champ requis' })}
-                className={`input-field ${errors.subjectId ? 'input-error' : ''}`}
+                {...register('subjectCode', { required: 'Champ requis' })}
+                className={`input-field ${errors.subjectCode ? 'input-error' : ''}`}
               >
                 <option value="">Sélectionner une matière</option>
                 {matieres.map(matiere => (
-                  <option key={matiere.id} value={matiere.id}>
+                  <option key={matiere.id} value={matiere.subjectCode}>
                     {matiere.name} ({matiere.subjectCode})
                   </option>
                 ))}
               </select>
-              {errors.subjectId && <p className="error-message">{errors.subjectId.message}</p>}
+              {errors.subjectCode && <p className="error-message">{errors.subjectCode.message}</p>}
             </div>
 
-            {/* Semestre */}
-            <div>
-              <label className="label">Semestre *</label>
-              <select
-                {...register('semester', { required: 'Champ requis' })}
-                className={`input-field ${errors.semester ? 'input-error' : ''}`}
-              >
-                <option value="S1">Semestre 1</option>
-                <option value="S2">Semestre 2</option>
-              </select>
-              {errors.semester && <p className="error-message">{errors.semester.message}</p>}
-            </div>
-
-            {/* Année académique */}
-            <div>
-              <label className="label">Année académique *</label>
-              <input
-                {...register('academicYear', { required: 'Champ requis' })}
-                className={`input-field ${errors.academicYear ? 'input-error' : ''}`}
-                placeholder="2024-2025"
-              />
-              {errors.academicYear && <p className="error-message">{errors.academicYear.message}</p>}
-            </div>
-
-            {/* Date d'inscription */}
-            <div>
-              <label className="label">Date d'inscription *</label>
-              <input
-                type="date"
-                {...register('enrollmentDate', { required: 'Champ requis' })}
-                className={`input-field ${errors.enrollmentDate ? 'input-error' : ''}`}
-              />
-              {errors.enrollmentDate && <p className="error-message">{errors.enrollmentDate.message}</p>}
-            </div>
+            {/* Note: Seuls studentIdNum, classId et subjectCode sont supportés par le backend */}
 
             {/* Boutons */}
             <div className="flex justify-end space-x-3 pt-4">

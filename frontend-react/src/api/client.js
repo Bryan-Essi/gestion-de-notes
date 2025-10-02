@@ -5,7 +5,7 @@ import { toast } from 'react-toastify'
 // En développement, on utilise le proxy Vite (pas de baseURL)
 // En production, on utilisera VITE_API_BASE_URL
 const API_BASE_URL = import.meta.env.PROD ? import.meta.env.VITE_API_BASE_URL : ''
-const API_TIMEOUT = import.meta.env.VITE_API_TIMEOUT || 10000
+const API_TIMEOUT = import.meta.env.VITE_API_TIMEOUT || 30000
 
 // Création de l'instance axios
 const apiClient = axios.create({

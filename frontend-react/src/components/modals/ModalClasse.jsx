@@ -94,6 +94,17 @@ const ModalClasse = ({ ouvert, onFermer, classe }) => {
               {errors.academicYear && <p className="error-message">{errors.academicYear.message}</p>}
             </div>
 
+            {/* Description */}
+            <div>
+              <label className="label">Description</label>
+              <textarea
+                {...register('description')}
+                className="input-field"
+                rows="3"
+                placeholder="Description optionnelle de la classe..."
+              />
+            </div>
+
             {/* Boutons */}
             <div className="flex justify-end space-x-3 pt-4">
               <button type="button" onClick={onFermer} className="btn-secondary">

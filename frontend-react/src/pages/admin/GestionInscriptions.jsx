@@ -1,6 +1,5 @@
 import React, { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { toast } from 'react-toastify'
 import inscriptionsService from '../../api/inscriptionsService'
 import utilisateursService from '../../api/utilisateursService'
 import classesService from '../../api/classesService'
@@ -33,10 +32,10 @@ const GestionInscriptions = () => {
     mutationFn: inscriptionsService.supprimer,
     onSuccess: () => {
       queryClient.invalidateQueries(['inscriptions'])
-      toast.success('Inscription supprimée avec succès')
+      console.log('Inscription supprimée avec succès')
     },
     onError: () => {
-      toast.error('Erreur lors de la suppression')
+      console.error('Erreur lors de la suppression')
     }
   })
 
@@ -53,7 +52,7 @@ const GestionInscriptions = () => {
   // Filtrage
   const inscriptionsFiltrees = inscriptions.filter(i => {
     if (filtreClasse === 'tous') return true
-    return i.classId === parseInt(filtreClasse)
+    return i.classEntity?.id === parseInt(filtreClasse)
   })
 
   if (isLoading) return <Loader message="Chargement des inscriptions..." />
@@ -119,19 +118,23 @@ const GestionInscriptions = () => {
                 inscriptionsFiltrees.map((inscription) => (
                   <tr key={inscription.id} className="hover:bg-gray-50">
                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                      {inscription.studentName || 'N/A'}
+                      {inscription.student ? 
+                        `${inscription.student.firstname} ${inscription.student.lastname}` : 
+                        'N/A'}
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-900">
-                      {inscription.className || 'N/A'}
+                      {inscription.classEntity?.name || 'N/A'}
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-900">
-                      {inscription.subjectName || 'N/A'}
+                      {inscription.subject?.name || 'N/A'}
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-500">
-                      {inscription.semester}
+                      {inscription.semester || '-'}
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-500">
-                      {new Date(inscription.enrollmentDate).toLocaleDateString('fr-FR')}
+                      {inscription.enrollmentDate ? 
+                        new Date(inscription.enrollmentDate).toLocaleDateString('fr-FR') : 
+                        '-'}
                     </td>
                     <td className="px-6 py-4 text-right text-sm font-medium">
                       <button

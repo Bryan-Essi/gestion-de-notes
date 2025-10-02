@@ -18,7 +18,7 @@ const MesMatieres = () => {
   if (error) return <ErrorMessage message="Erreur lors du chargement" onRetry={refetch} />
 
   const inscriptionsParClasse = inscriptions.reduce((acc, inscription) => {
-    const classe = inscription.className || 'Sans classe'
+    const classe = inscription.classEntity?.name || 'Sans classe'
     if (!acc[classe]) acc[classe] = []
     acc[classe].push(inscription)
     return acc
@@ -58,9 +58,9 @@ const MesMatieres = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {matieresClasse.map((inscription) => (
                   <div key={inscription.id} className="border border-gray-200 rounded-lg p-4 bg-white">
-                    <h4 className="font-semibold text-gray-900">{inscription.subjectName}</h4>
-                    <p className="text-sm text-gray-500">Code: {inscription.subjectCode}</p>
-                    <p className="text-sm text-gray-600 mt-2">Semestre: {inscription.semester}</p>
+                    <h4 className="font-semibold text-gray-900">{inscription.subject?.name || 'Matière inconnue'}</h4>
+                    <p className="text-sm text-gray-500">Code: {inscription.subject?.subjectCode || '-'}</p>
+                    <p className="text-sm text-gray-600 mt-2">Semestre: {inscription.semester || '-'}</p>
                   </div>
                 ))}
               </div>

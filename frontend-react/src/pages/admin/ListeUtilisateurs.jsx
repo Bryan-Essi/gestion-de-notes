@@ -226,7 +226,6 @@ const ListeUtilisateurs = () => {
           onFermer={() => setModalOuvert(false)}
           utilisateur={utilisateurSelectionne}
           type={typeUtilisateur}
-          utilisateursExistants={utilisateurs}
         />
       )}
     </div>

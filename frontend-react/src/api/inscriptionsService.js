@@ -7,7 +7,7 @@ import apiClient from './client'
 const inscriptionsService = {
   /**
    * Créer une inscription
-   * @param {Object} data - { studentId, classId, subjectId, enrollmentDate, semester, academicYear }
+   * @param {Object} data - { studentIdNum, classId, subjectCode }
    */
   creer: async (data) => {
     const response = await apiClient.post('/api/enrollments', data)
@@ -33,8 +33,8 @@ const inscriptionsService = {
   /**
    * Récupérer les inscriptions d'un étudiant
    */
-  obtenirParEtudiant: async (studentId) => {
-    const response = await apiClient.get(`/api/enrollments/student/${studentId}`)
+  obtenirParEtudiant: async (studentIdNum) => {
+    const response = await apiClient.get(`/api/enrollments/student/${studentIdNum}`)
     return response.data
   },
 
@@ -46,13 +46,8 @@ const inscriptionsService = {
     return response.data
   },
 
-  /**
-   * Modifier une inscription
-   */
-  modifier: async (id, data) => {
-    const response = await apiClient.put(`/api/enrollments/${id}`, data)
-    return response.data
-  },
+  // Note: La modification des inscriptions n'est pas supportée par le backend
+  // Les inscriptions sont créées et supprimées, mais pas modifiées
 
   /**
    * Supprimer une inscription
