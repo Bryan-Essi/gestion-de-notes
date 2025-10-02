@@ -38,6 +38,14 @@ const utilisateursService = {
   },
 
   /**
+   * Récupérer les étudiants inscrits à une matière spécifique
+   */
+  obtenirEtudiantsParMatiere: async (subjectCode) => {
+    const response = await apiClient.get(`/api/admin/users/students/by-subject/${subjectCode}`)
+    return response.data
+  },
+
+  /**
    * Récupérer tous les enseignants avec teacherIdNum
    */
   obtenirEnseignants: async () => {

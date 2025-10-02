@@ -16,18 +16,23 @@ const SaisieNotes = () => {
 
   const { register, handleSubmit, reset, formState: { errors } } = useForm()
 
-  // Récupération des étudiants
-  const { data: utilisateurs = [] } = useQuery({
-    queryKey: ['utilisateurs'],
-    queryFn: utilisateursService.obtenirTous
-  })
-
-  const etudiants = utilisateurs.filter(u => u.role === 'STUDENT')
-
-  // Récupération des matières
+  // Récupération des matières (DOIT être déclaré en premier)
   const { data: matieres = [] } = useQuery({
     queryKey: ['matieres'],
     queryFn: matieresService.obtenirTous
+  })
+
+  // Récupération des étudiants (filtrés par matière si sélectionnée)
+  const { data: etudiants = [] } = useQuery({
+    queryKey: ['etudiants-par-matiere', matiereSelectionnee],
+    queryFn: () => {
+      if (!matiereSelectionnee) {
+        return utilisateursService.obtenirEtudiants()
+      }
+      const matiere = matieres.find(m => m.id === parseInt(matiereSelectionnee))
+      return utilisateursService.obtenirEtudiantsParMatiere(matiere?.subjectCode || '')
+    },
+    enabled: !!matieres.length // Attendre que les matières soient chargées
   })
 
   // Récupération des notes de l'étudiant sélectionné
@@ -93,7 +98,10 @@ const SaisieNotes = () => {
               <label className="label">Matière *</label>
               <select
                 value={matiereSelectionnee}
-                onChange={(e) => setMatiereSelectionnee(e.target.value)}
+                onChange={(e) => {
+                  setMatiereSelectionnee(e.target.value)
+                  setEtudiantSelectionne('') // Réinitialiser la sélection d'étudiant
+                }}
                 className="input-field"
                 required
               >
