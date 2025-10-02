@@ -2,6 +2,7 @@ import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '../../contexts/AuthContext'
 import notesService from '../../api/notesService'
+import inscriptionsService from '../../api/inscriptionsService'
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, LineElement, PointElement, Title, Tooltip, Legend } from 'chart.js'
 import { Bar, Line } from 'react-chartjs-2'
 import Loader from '../../components/Loader'
@@ -30,7 +31,14 @@ const DashboardEtudiant = () => {
     enabled: !!utilisateur?.studentIdNum
   })
 
-  if (isLoading) return <Loader message="Chargement du dashboard..." />
+  // Récupération des inscriptions de l'étudiant
+  const { data: inscriptions = [], isLoading: loadingInscriptions } = useQuery({
+    queryKey: ['mes-inscriptions', utilisateur?.studentIdNum],
+    queryFn: () => inscriptionsService.obtenirParEtudiant(utilisateur?.studentIdNum || ''),
+    enabled: !!utilisateur?.studentIdNum
+  })
+
+  if (isLoading || loadingInscriptions) return <Loader message="Chargement du dashboard..." />
 
   // Grouper les notes par matière
   const notesParMatiere = notes.reduce((acc, note) => {
@@ -92,7 +100,14 @@ const DashboardEtudiant = () => {
   // Statistiques
   const meilleureNote = notes.length > 0 ? Math.max(...notes.map(n => n.value)) : 0
   const plusBasseNote = notes.length > 0 ? Math.min(...notes.map(n => n.value)) : 0
-  const nombreMatieres = Object.keys(notesParMatiere).length
+  
+  // Calculer le nombre de matières basé sur les inscriptions
+  const matieresInscrites = new Set(inscriptions.map(inscription => 
+    inscription.subject?.subjectCode
+  ).filter(Boolean)) // Filtrer les valeurs null/undefined
+  
+  // Fallback : si pas d'inscriptions, utiliser les notes
+  const nombreMatieres = matieresInscrites.size > 0 ? matieresInscrites.size : Object.keys(notesParMatiere).length
 
   return (
     <div>
