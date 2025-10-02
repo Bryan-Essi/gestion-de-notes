@@ -9,7 +9,7 @@ const enseignantClassesService = {
    * @param {Object} data - { teacherIdNum, classId }
    */
   assigner: async (data) => {
-    const response = await apiClient.post('/api/teacher-classes', data)
+    const response = await apiClient.post('/api/teacher-classes/assign', data)
     return response.data
   },
 
@@ -34,6 +34,16 @@ const enseignantClassesService = {
    */
   obtenirEnseignantsClasse: async (classId) => {
     const response = await apiClient.get(`/api/teacher-classes/class/${classId}`)
+    return response.data
+  },
+
+  /**
+   * Modifier une association
+   * @param {number} id - ID de l'association
+   * @param {Object} data - { teacherIdNum, classId }
+   */
+  modifier: async (id, data) => {
+    const response = await apiClient.put(`/api/teacher-classes/${id}`, data)
     return response.data
   },
 

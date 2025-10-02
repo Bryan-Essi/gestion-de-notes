@@ -95,6 +95,11 @@ const AppRoutes = () => {
                   {React.createElement(React.lazy(() => import('../pages/admin/Rapports')))}
                 </React.Suspense>
               } />
+              <Route path="enseignant-classes" element={
+                <React.Suspense fallback={<div>Chargement...</div>}>
+                  {React.createElement(React.lazy(() => import('../pages/admin/GestionEnseignantClasses')))}
+                </React.Suspense>
+              } />
             </Routes>
           </RoleGuard>
         } />

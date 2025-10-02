@@ -38,6 +38,14 @@ const utilisateursService = {
   },
 
   /**
+   * Récupérer tous les enseignants avec teacherIdNum
+   */
+  obtenirEnseignants: async () => {
+    const response = await apiClient.get('/api/admin/users/teachers/all')
+    return response.data
+  },
+
+  /**
    * Récupérer un utilisateur par ID
    */
   obtenirParId: async (id) => {

@@ -116,11 +116,22 @@ const HistoriqueConnexions = () => {
                   const duree = connexion.logOut 
                     ? Math.round((new Date(connexion.logOut) - new Date(connexion.logIn)) / 60000)
                     : null
+                  
+                  // Formatage intelligent de la durée
+                  const formaterDuree = (minutes) => {
+                    if (!minutes) return '-'
+                    if (minutes < 60) return `${minutes} min`
+                    const heures = Math.floor(minutes / 60)
+                    const mins = minutes % 60
+                    return mins > 0 ? `${heures}h ${mins}min` : `${heures}h`
+                  }
 
                   return (
                     <tr key={connexion.id} className="hover:bg-gray-50">
                       <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                        {connexion.username || `User #${connexion.userId}`}
+                        {connexion.user ? 
+                          `${connexion.user.firstname} ${connexion.user.lastname} (${connexion.user.username})` : 
+                          `User #${connexion.user?.id || 'Unknown'}`}
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-900">
                         {formaterDateHeure(connexion.logIn)}
@@ -129,7 +140,7 @@ const HistoriqueConnexions = () => {
                         {connexion.logOut ? formaterDateHeure(connexion.logOut) : '-'}
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-500">
-                        {duree ? `${duree} min` : '-'}
+                        {formaterDuree(duree)}
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-500">
                         {connexion.ipAddress || '-'}
