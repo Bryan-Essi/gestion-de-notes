@@ -46,8 +46,15 @@ const inscriptionsService = {
     return response.data
   },
 
-  // Note: La modification des inscriptions n'est pas supportée par le backend
-  // Les inscriptions sont créées et supprimées, mais pas modifiées
+  /**
+   * Modifier une inscription
+   * @param {number} id - ID de l'inscription
+   * @param {Object} data - { studentIdNum, classId, subjectCode }
+   */
+  modifier: async (id, data) => {
+    const response = await apiClient.put(`/api/enrollments/${id}`, data)
+    return response.data
+  },
 
   /**
    * Supprimer une inscription

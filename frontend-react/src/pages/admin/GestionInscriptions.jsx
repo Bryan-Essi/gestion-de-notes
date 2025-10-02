@@ -7,6 +7,7 @@ import matieresService from '../../api/matieresService'
 import Loader from '../../components/Loader'
 import ErrorMessage from '../../components/ErrorMessage'
 import ModalInscription from '../../components/modals/ModalInscription'
+import ModalModificationInscription from '../../components/modals/ModalModificationInscription'
 
 /**
  * Page de gestion des inscriptions (Admin)
@@ -14,6 +15,8 @@ import ModalInscription from '../../components/modals/ModalInscription'
 const GestionInscriptions = () => {
   const queryClient = useQueryClient()
   const [modalOuvert, setModalOuvert] = useState(false)
+  const [modalModificationOuvert, setModalModificationOuvert] = useState(false)
+  const [inscriptionAModifier, setInscriptionAModifier] = useState(null)
   const [filtreClasse, setFiltreClasse] = useState('tous')
 
   // Récupération des données
@@ -41,6 +44,11 @@ const GestionInscriptions = () => {
 
   const handleNouvelle = () => {
     setModalOuvert(true)
+  }
+
+  const handleModifier = (inscription) => {
+    setInscriptionAModifier(inscription)
+    setModalModificationOuvert(true)
   }
 
   const handleSupprimer = (id) => {
@@ -137,13 +145,21 @@ const GestionInscriptions = () => {
                         '-'}
                     </td>
                     <td className="px-6 py-4 text-right text-sm font-medium">
-                      <button
-                        onClick={() => handleSupprimer(inscription.id)}
-                        className="text-red-600 hover:text-red-900"
-                        disabled={suppressionMutation.isLoading}
-                      >
-                        Supprimer
-                      </button>
+                      <div className="flex space-x-2 justify-end">
+                        <button
+                          onClick={() => handleModifier(inscription)}
+                          className="text-blue-600 hover:text-blue-900"
+                        >
+                          Modifier
+                        </button>
+                        <button
+                          onClick={() => handleSupprimer(inscription.id)}
+                          className="text-red-600 hover:text-red-900"
+                          disabled={suppressionMutation.isLoading}
+                        >
+                          Supprimer
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -153,11 +169,22 @@ const GestionInscriptions = () => {
         </div>
       </div>
 
-      {/* Modal */}
+      {/* Modals */}
       {modalOuvert && (
         <ModalInscription
           ouvert={modalOuvert}
           onFermer={() => setModalOuvert(false)}
+        />
+      )}
+
+      {modalModificationOuvert && (
+        <ModalModificationInscription
+          ouvert={modalModificationOuvert}
+          onFermer={() => {
+            setModalModificationOuvert(false)
+            setInscriptionAModifier(null)
+          }}
+          inscription={inscriptionAModifier}
         />
       )}
     </div>
