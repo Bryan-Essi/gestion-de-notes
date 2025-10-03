@@ -29,6 +29,20 @@ const MesNotes = () => {
   if (isLoading) return <Loader message="Chargement de vos notes..." />
   if (error) return <ErrorMessage message="Erreur lors du chargement" onRetry={refetch} />
 
+  // DEBUG: Afficher les données reçues
+  console.log('📊 Notes reçues:', notes)
+  if (notes.length > 0) {
+    console.log('📊 Exemple de note:', notes[0])
+    const semestres = [...new Set(notes.map(n => n.semester))]
+    console.log('📊 Semestres trouvés:', semestres)
+    console.log('📊 Détail des semestres:', semestres.map(s => `"${s}" (type: ${typeof s})`))
+    
+    // Afficher chaque note avec son semestre
+    notes.forEach((note, index) => {
+      console.log(`📊 Note ${index + 1}: semester="${note.semester}" (type: ${typeof note.semester}), subject="${note.subjectName}"`)
+    })
+  }
+
   // Grouper les notes par matière
   const notesParMatiere = notes.reduce((acc, note) => {
     const matiere = note.subjectName || 'Sans matière'
@@ -38,6 +52,74 @@ const MesNotes = () => {
     acc[matiere].push(note)
     return acc
   }, {})
+
+  // Grouper les notes par semestre
+  const notesParSemestre = notes.reduce((acc, note) => {
+    // Normaliser le semestre (gérer null, undefined, vide)
+    let semestre = note.semester?.trim()
+    if (!semestre || (semestre !== 'S1' && semestre !== 'S2')) {
+      console.warn('Note avec semestre invalide:', note)
+      semestre = 'Sans semestre'
+    }
+    
+    if (!acc[semestre]) {
+      acc[semestre] = []
+    }
+    acc[semestre].push(note)
+    return acc
+  }, {})
+
+  // Fonction pour rendre un tableau de notes
+  const renderTableauNotes = (notesListe, titre, description) => (
+    <div className="card">
+      <div className="mb-4">
+        <h3 className="text-lg font-semibold text-gray-900">{titre}</h3>
+        <p className="text-sm text-gray-600">{description}</p>
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="min-w-full divide-y divide-gray-200">
+          <thead className="bg-gray-50">
+            <tr>
+              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Note</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Commentaire</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Matière</th>
+            </tr>
+          </thead>
+          <tbody className="bg-white divide-y divide-gray-200">
+            {notesListe
+              .sort((a, b) => new Date(b.date) - new Date(a.date)) // Trier par date décroissante
+              .map((note) => (
+              <tr key={note.id}>
+                <td className="px-4 py-3 text-sm text-gray-900">
+                  {formaterDate(note.date)}
+                </td>
+                <td className="px-4 py-3">
+                  <span className={`font-semibold ${
+                    note.value >= 16 ? 'text-green-600' :
+                    note.value >= 12 ? 'text-blue-600' :
+                    note.value >= 10 ? 'text-yellow-600' :
+                    'text-red-600'
+                  }`}>
+                    {formaterNote(note.value)}
+                  </span>
+                </td>
+                <td className="px-4 py-3 text-sm text-gray-600">
+                  {note.comment || '-'}
+                </td>
+                <td className="px-4 py-3">
+                  <span className="inline-block px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded">
+                    {note.subjectName || 'Sans matière'}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
 
   return (
     <div>
@@ -62,7 +144,7 @@ const MesNotes = () => {
         </div>
       )}
 
-      {/* Tableau unique de toutes les notes */}
+      {/* Tableaux des notes par semestre */}
       {notes.length === 0 ? (
         <div className="card text-center py-8">
           <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -71,53 +153,33 @@ const MesNotes = () => {
           <p className="mt-4 text-gray-600">Aucune note disponible</p>
         </div>
       ) : (
-        <div className="card">
-          <div className="mb-4">
-            <h3 className="text-lg font-semibold text-gray-900">Toutes mes notes</h3>
-            <p className="text-sm text-gray-600">Liste complète de vos notes par matière</p>
-          </div>
+        <div className="space-y-6">
+          {/* Tableau Semestre 1 */}
+          {notesParSemestre['S1'] && notesParSemestre['S1'].length > 0 && (
+            renderTableauNotes(
+              notesParSemestre['S1'], 
+              'Notes du Semestre 1', 
+              'Toutes vos notes du premier semestre'
+            )
+          )}
 
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                  <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Note</th>
-                  <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Commentaire</th>
-                  <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Matière</th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {notes
-                  .sort((a, b) => new Date(b.date) - new Date(a.date)) // Trier par date décroissante
-                  .map((note) => (
-                  <tr key={note.id}>
-                    <td className="px-4 py-3 text-sm text-gray-900">
-                      {formaterDate(note.date)}
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className={`font-semibold ${
-                        note.value >= 16 ? 'text-green-600' :
-                        note.value >= 12 ? 'text-blue-600' :
-                        note.value >= 10 ? 'text-yellow-600' :
-                        'text-red-600'
-                      }`}>
-                        {formaterNote(note.value)}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-sm text-gray-600">
-                      {note.comment || '-'}
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="inline-block px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded">
-                        {note.subjectName || 'Sans matière'}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {/* Tableau Semestre 2 */}
+          {notesParSemestre['S2'] && notesParSemestre['S2'].length > 0 && (
+            renderTableauNotes(
+              notesParSemestre['S2'], 
+              'Notes du Semestre 2', 
+              'Toutes vos notes du second semestre'
+            )
+          )}
+
+          {/* Tableau pour les notes sans semestre défini */}
+          {notesParSemestre['Sans semestre'] && notesParSemestre['Sans semestre'].length > 0 && (
+            renderTableauNotes(
+              notesParSemestre['Sans semestre'], 
+              'Autres Notes', 
+              'Notes sans semestre défini'
+            )
+          )}
         </div>
       )}
 
