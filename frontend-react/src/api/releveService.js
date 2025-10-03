@@ -8,7 +8,7 @@ const releveService = {
    * Générer un relevé PDF pour un étudiant
    */
   genererPDF: async (studentIdNum) => {
-    const response = await apiClient.get(`/api/transcripts/generate/${studentIdNum}`, {
+    const response = await apiClient.get(`/api/transcript/generate/${studentIdNum}`, {
       responseType: 'blob'
     })
     return response.data
@@ -33,7 +33,7 @@ const releveService = {
    * Obtenir tous les relevés d'un étudiant
    */
   obtenirTous: async (studentIdNum) => {
-    const response = await apiClient.get(`/api/transcripts/student/${studentIdNum}`)
+    const response = await apiClient.get(`/api/transcript/student/${studentIdNum}`)
     return response.data
   }
 }
