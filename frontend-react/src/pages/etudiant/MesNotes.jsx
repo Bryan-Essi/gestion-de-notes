@@ -69,51 +69,9 @@ const MesNotes = () => {
     return acc
   }, {})
 
-  // Fonction pour télécharger le relevé PDF
-  const telechargerRelevePDF = async () => {
-    try {
-      console.log('📄 Téléchargement du relevé PDF...')
-      
-      // Appel à l'API pour générer le PDF
-      const response = await fetch(`http://localhost:8088/api/transcript/generate/${utilisateur?.studentIdNum}`, {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('gestion_notes_token')}`,
-          'Accept': 'application/pdf'
-        }
-      })
-
-      if (!response.ok) {
-        throw new Error(`Erreur ${response.status}: ${response.statusText}`)
-      }
-
-      // Créer un blob à partir de la réponse
-      const blob = await response.blob()
-      
-      // Créer un lien de téléchargement
-      const url = window.URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = `releve_notes_${utilisateur?.firstname}_${utilisateur?.lastname}.pdf`
-      
-      // Déclencher le téléchargement
-      document.body.appendChild(link)
-      link.click()
-      
-      // Nettoyer
-      document.body.removeChild(link)
-      window.URL.revokeObjectURL(url)
-      
-      console.log('✅ Relevé PDF téléchargé avec succès')
-    } catch (error) {
-      console.error('❌ Erreur lors du téléchargement:', error)
-      alert('Erreur lors du téléchargement du relevé PDF. Veuillez réessayer.')
-    }
-  }
-
   // Fonction pour rendre un tableau de notes
   const renderTableauNotes = (notesListe, titre, description) => (
-    <div className="card">
+    <div className="card mb-6">
       <div className="mb-4">
         <h3 className="text-lg font-semibold text-gray-900">{titre}</h3>
         <p className="text-sm text-gray-600">{description}</p>
@@ -167,21 +125,9 @@ const MesNotes = () => {
     <div>
       {/* En-tête */}
       <div className="mb-6">
-        <div className="flex justify-between items-center">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">Mes Notes</h1>
-            <p className="text-gray-600 mt-1">Consultez vos notes et moyennes</p>
-          </div>
-          <button
-            onClick={() => telechargerRelevePDF()}
-            className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-            disabled={notes.length === 0}
-          >
-            <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-            Télécharger le Relevé PDF
-          </button>
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Mes Notes</h1>
+          <p className="text-gray-600 mt-1">Consultez vos notes et moyennes</p>
         </div>
       </div>
 
