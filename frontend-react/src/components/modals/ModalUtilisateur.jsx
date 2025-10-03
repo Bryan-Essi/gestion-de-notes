@@ -127,6 +127,14 @@ const ModalUtilisateur = ({ ouvert, onFermer, utilisateur, type }) => {
         console.log('FormData actuel:', formData)
         return
       }
+      
+      // Si un mot de passe est fourni, il doit être valide
+      if (formData.password && formData.password.trim() && formData.password.length < 6) {
+        console.error('❌ Le mot de passe doit faire au moins 6 caractères')
+        setErrors({ password: 'Le mot de passe doit faire au moins 6 caractères' })
+        return
+      }
+      
       console.log('✅ Validation modification OK')
     }
     
@@ -198,19 +206,17 @@ const ModalUtilisateur = ({ ouvert, onFermer, utilisateur, type }) => {
             />
 
             {/* Password */}
-            {!estModification && (
-              <ValidatedInput
-                label="Mot de passe"
-                name="password"
-                type="password"
-                value={formData.password}
-                onChange={handleChange}
-                validator={validatePassword}
-                required
-                placeholder="Minimum 6 caractères"
-                helpText="Au moins 6 caractères"
-              />
-            )}
+            <ValidatedInput
+              label={estModification ? "Nouveau mot de passe (optionnel)" : "Mot de passe"}
+              name="password"
+              type="password"
+              value={formData.password}
+              onChange={handleChange}
+              validator={estModification ? null : validatePassword}
+              required={!estModification}
+              placeholder={estModification ? "Laisser vide pour conserver l'actuel" : "Minimum 6 caractères"}
+              helpText={estModification ? "Laisser vide pour ne pas modifier" : "Au moins 6 caractères"}
+            />
 
             {/* Prénom */}
             <ValidatedInput
