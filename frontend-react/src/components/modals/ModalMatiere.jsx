@@ -16,7 +16,8 @@ const ModalMatiere = ({ ouvert, onFermer, matiere }) => {
       subjectCode: '',
       name: '',
       coefficient: 1,
-      description: ''
+      description: '',
+      semester: 'S1' // Valeur par défaut
     }
   })
 
@@ -116,6 +117,20 @@ const ModalMatiere = ({ ouvert, onFermer, matiere }) => {
                 className={`input-field ${errors.coefficient ? 'input-error' : ''}`}
               />
               {errors.coefficient && <p className="error-message">{errors.coefficient.message}</p>}
+            </div>
+
+            {/* Semestre */}
+            <div>
+              <label className="label">Semestre *</label>
+              <select
+                {...register('semester', { required: 'Champ requis' })}
+                className={`input-field ${errors.semester ? 'input-error' : ''}`}
+              >
+                <option value="">Sélectionner un semestre</option>
+                <option value="S1">Semestre 1 (S1)</option>
+                <option value="S2">Semestre 2 (S2)</option>
+              </select>
+              {errors.semester && <p className="error-message">{errors.semester.message}</p>}
             </div>
 
             {/* Description */}

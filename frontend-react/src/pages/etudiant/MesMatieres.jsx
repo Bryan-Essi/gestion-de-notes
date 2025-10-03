@@ -60,7 +60,20 @@ const MesMatieres = () => {
                   <div key={inscription.id} className="border border-gray-200 rounded-lg p-4 bg-white">
                     <h4 className="font-semibold text-gray-900">{inscription.subject?.name || 'Matière inconnue'}</h4>
                     <p className="text-sm text-gray-500">Code: {inscription.subject?.subjectCode || '-'}</p>
-                    <p className="text-sm text-gray-600 mt-2">Semestre: {inscription.semester || '-'}</p>
+                    <div className="mt-2">
+                      <span className="text-sm text-gray-600">Semestre: </span>
+                      {inscription.subject?.semester ? (
+                        <span className={`inline-block px-2 py-1 text-xs font-medium rounded ${
+                          inscription.subject.semester === 'S1' 
+                            ? 'bg-green-100 text-green-800' 
+                            : 'bg-orange-100 text-orange-800'
+                        }`}>
+                          {inscription.subject.semester}
+                        </span>
+                      ) : (
+                        <span className="text-gray-400">Non défini</span>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>

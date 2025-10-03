@@ -5,6 +5,7 @@ import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import { AuthProvider } from './contexts/AuthContext'
 import AppRoutes from './routes/AppRoutes'
+import './utils/debugToken' // Import du script de debug
 
 // Configuration React Query
 const queryClient = new QueryClient({

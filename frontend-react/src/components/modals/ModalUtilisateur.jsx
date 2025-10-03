@@ -80,20 +80,32 @@ const ModalUtilisateur = ({ ouvert, onFermer, utilisateur, type }) => {
 
   // Mutation modification
   const modificationMutation = useMutation({
-    mutationFn: (data) => utilisateursService.modifier(utilisateur.id, data),
+    mutationFn: (data) => {
+      console.log('🔧 Mutation modifier - ID:', utilisateur?.id)
+      if (!utilisateur?.id) {
+        throw new Error('ID utilisateur manquant pour la modification')
+      }
+      return utilisateursService.modifier(utilisateur.id, data)
+    },
     onSuccess: () => {
       queryClient.invalidateQueries(['utilisateurs'])
-      console.log('Utilisateur modifié avec succès')
+      console.log('✅ Utilisateur modifié avec succès')
       onFermer()
     },
     onError: (error) => {
-      console.error('Erreur lors de la modification')
+      console.error('❌ Erreur lors de la modification:', error)
     }
   })
 
   // Soumission du formulaire avec validation
   const handleSubmit = (e) => {
     e.preventDefault()
+    
+    console.log('🔍 DEBUG - Soumission formulaire:', {
+      estModification,
+      utilisateur: utilisateur?.id,
+      formData
+    })
     
     // Validation complète du formulaire - SEULEMENT pour création
     if (!estModification) {
@@ -111,9 +123,11 @@ const ModalUtilisateur = ({ ouvert, onFermer, utilisateur, type }) => {
       const missingFields = requiredFields.filter(field => !formData[field]?.trim())
       
       if (missingFields.length > 0) {
-        console.error('Veuillez remplir tous les champs obligatoires')
+        console.error('❌ Champs manquants pour modification:', missingFields)
+        console.log('FormData actuel:', formData)
         return
       }
+      console.log('✅ Validation modification OK')
     }
     
     // Réinitialiser les erreurs
@@ -128,10 +142,20 @@ const ModalUtilisateur = ({ ouvert, onFermer, utilisateur, type }) => {
       email: formData.email
     }
     
+    console.log('📤 Données à envoyer:', dataToSend)
+    
     // Soumettre
     if (estModification) {
+      console.log('🔄 Lancement mutation modification...')
+      
+      if (!utilisateur?.id) {
+        console.error('❌ ERREUR: Pas d\'ID utilisateur pour la modification!')
+        return
+      }
+      
       modificationMutation.mutate(dataToSend)
     } else {
+      console.log('➕ Lancement mutation création...')
       creationMutation.mutate(dataToSend)
     }
   }

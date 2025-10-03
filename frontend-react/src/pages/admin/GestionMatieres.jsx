@@ -81,6 +81,7 @@ const GestionMatieres = () => {
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Code</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nom</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Coefficient</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Semestre</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
                 <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
               </tr>
@@ -88,7 +89,7 @@ const GestionMatieres = () => {
             <tbody className="bg-white divide-y divide-gray-200">
               {matieres.length === 0 ? (
                 <tr>
-                  <td colSpan="5" className="px-6 py-8 text-center text-gray-500">
+                  <td colSpan="6" className="px-6 py-8 text-center text-gray-500">
                     Aucune matière créée
                   </td>
                 </tr>
@@ -107,6 +108,19 @@ const GestionMatieres = () => {
                       <span className="font-semibold text-blue-600">
                         {matiere.coefficient || '-'}
                       </span>
+                    </td>
+                    <td className="px-6 py-4 text-sm text-gray-900">
+                      {matiere.semester ? (
+                        <span className={`inline-block px-2 py-1 text-xs font-medium rounded ${
+                          matiere.semester === 'S1' 
+                            ? 'bg-green-100 text-green-800' 
+                            : 'bg-orange-100 text-orange-800'
+                        }`}>
+                          {matiere.semester}
+                        </span>
+                      ) : (
+                        <span className="text-gray-400">Non défini</span>
+                      )}
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-500">
                       {matiere.description || '-'}

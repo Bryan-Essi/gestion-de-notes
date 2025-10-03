@@ -136,8 +136,18 @@ const GestionInscriptions = () => {
                     <td className="px-6 py-4 text-sm text-gray-900">
                       {inscription.subject?.name || 'N/A'}
                     </td>
-                    <td className="px-6 py-4 text-sm text-gray-500">
-                      {inscription.semester || '-'}
+                    <td className="px-6 py-4 text-sm text-gray-900">
+                      {inscription.subject?.semester ? (
+                        <span className={`inline-block px-2 py-1 text-xs font-medium rounded ${
+                          inscription.subject.semester === 'S1' 
+                            ? 'bg-green-100 text-green-800' 
+                            : 'bg-orange-100 text-orange-800'
+                        }`}>
+                          {inscription.subject.semester}
+                        </span>
+                      ) : (
+                        <span className="text-gray-400">Non défini</span>
+                      )}
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-500">
                       {inscription.enrollmentDate ? 

@@ -153,7 +153,7 @@ const DashboardEnseignant = () => {
         </div>
         <div className="card hover:shadow-lg transition-shadow cursor-pointer">
           <h4 className="font-semibold text-gray-900 mb-2">Mes Étudiants</h4>
-          <p className="text-sm text-gray-600">Voir la liste de mes étudiants</p>
+          <p className="text-sm text-gray-600">Voir l'historique des notes par étudiant</p>
         </div>
       </div>
     </div>
